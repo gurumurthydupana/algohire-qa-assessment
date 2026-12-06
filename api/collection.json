@@ -1,0 +1,1431 @@
+{
+  "info": {
+    "_postman_id": "c2086539-a0d6-4121-9bb8-9427155aaa50",
+    "name": "AlgoQA - Restful Booker API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51816239",
+    "_collection_link": "https://go.postman.co/collection/51816239-c2086539-a0d6-4121-9bb8-9427155aaa50?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response body is Created\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"Created\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/ping",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Create Auth Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Authentication token is generated\", function () {\r",
+              "    const data = pm.response.json();\r",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.be.empty;\r",
+              "});\r",
+              "\r",
+              "if (pm.response.code === 200) {\r",
+              "    const data = pm.response.json();\r",
+              "    if (data.token) {\r",
+              "        pm.collectionVariables.set(\"token\", data.token);\r",
+              "    }\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/auth",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Create Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const data = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Booking ID is generated\", function () {\r",
+              "    pm.expect(data.bookingid).to.be.a(\"number\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking name is correct\", function () {\r",
+              "    pm.expect(data.booking.firstname).to.eql(\"AlgoQA\");\r",
+              "    pm.expect(data.booking.lastname).to.eql(\"APITest\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking price is correct\", function () {\r",
+              "    pm.expect(data.booking.totalprice).to.eql(350);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking dates are correct\", function () {\r",
+              "    pm.expect(data.booking.bookingdates.checkin)\r",
+              "        .to.eql(\"2026-12-20\");\r",
+              "    pm.expect(data.booking.bookingdates.checkout)\r",
+              "        .to.eql(\"2026-12-23\");\r",
+              "});\r",
+              "\r",
+              "if (pm.response.code === 200 && data.bookingid) {\r",
+              "    pm.collectionVariables.set(\"booking_id\", data.bookingid);\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"APITest\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "18 - Create Booking With Decimal Price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Decimal price is preserved\", function () {\r",
+              "    const data = pm.response.json();\r",
+              "    pm.expect(data.booking.totalprice).to.eql(350.75);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"DecimalPrice\",\r\n    \"totalprice\": 350.75,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19 - Create Booking With Invalid Boolean",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid Boolean type is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"False deposit is not converted to true\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json().booking.depositpaid)\r",
+              "            .to.eql(false);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"BooleanTest\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": \"false\",\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20 - Create Booking With Numeric Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid firstname type is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid booking is not created\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json())\r",
+              "            .not.to.have.property(\"bookingid\");\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": 12345,\r\n    \"lastname\": \"NumericName\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Create Booking With Negative Price",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Negative booking price is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid booking is not created\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json())\r",
+              "            .not.to.have.property(\"bookingid\");\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"NegativePrice\",\r\n    \"totalprice\": -500,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Create Booking With Reversed Dates",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Reversed booking dates are rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid booking is not created\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json())\r",
+              "            .not.to.have.property(\"bookingid\");\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"InvalidDates\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-25\",\r\n        \"checkout\": \"2026-12-20\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Create Booking With Missing Field",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Missing required field returns client error\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Server handles invalid input without crashing\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.below(500);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"lastname\": \"MissingField\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Create Booking With Same-Day Dates",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Zero-night booking is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid booking is not created\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json())\r",
+              "            .not.to.have.property(\"bookingid\");\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"ZeroNight\",\r\n    \"totalprice\": 350,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-25\",\r\n        \"checkout\": \"2026-12-25\"\r\n    },\r\n    \"additionalneeds\": \"Breakfast\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Get Booking by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const data = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Guest name matches created booking\", function () {\r",
+              "    pm.expect(data.firstname).to.eql(\"AlgoQA\");\r",
+              "    pm.expect(data.lastname).to.eql(\"APITest\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking price is correct\", function () {\r",
+              "    pm.expect(data.totalprice).to.eql(350);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking dates are correct\", function () {\r",
+              "    pm.expect(data.bookingdates.checkin)\r",
+              "        .to.eql(\"2026-12-20\");\r",
+              "    pm.expect(data.bookingdates.checkout)\r",
+              "        .to.eql(\"2026-12-23\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Deposit and additional needs are correct\", function () {\r",
+              "    pm.expect(data.depositpaid).to.eql(true);\r",
+              "    pm.expect(data.additionalneeds).to.eql(\"Breakfast\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17 - Get Booking XML Response",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response content type is XML\", function () {\r",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\"))\r",
+              "        .to.include(\"xml\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response contains XML booking data\", function () {\r",
+              "    pm.expect(pm.response.text()).to.include(\"<firstname>\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}?Accept=application/x-www-form-urlencoded",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ],
+          "query": [
+            {
+              "key": "Accept",
+              "value": "application/x-www-form-urlencoded"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Update Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const data = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Guest name is updated\", function () {\r",
+              "    pm.expect(data.firstname).to.eql(\"AlgoQA\");\r",
+              "    pm.expect(data.lastname).to.eql(\"Updated\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking price is updated\", function () {\r",
+              "    pm.expect(data.totalprice).to.eql(450);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking dates are updated\", function () {\r",
+              "    pm.expect(data.bookingdates.checkin)\r",
+              "        .to.eql(\"2026-12-21\");\r",
+              "    pm.expect(data.bookingdates.checkout)\r",
+              "        .to.eql(\"2026-12-25\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Deposit and additional needs are updated\", function () {\r",
+              "    pm.expect(data.depositpaid).to.eql(false);\r",
+              "    pm.expect(data.additionalneeds).to.eql(\"Dinner\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"Updated\",\r\n    \"totalprice\": 450,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-21\",\r\n        \"checkout\": \"2026-12-25\"\r\n    },\r\n    \"additionalneeds\": \"Dinner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16 - Update Using Basic Auth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const data = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Guest name is updated\", function () {\r",
+              "    pm.expect(data.firstname).to.eql(\"AlgoQA\");\r",
+              "    pm.expect(data.lastname).to.eql(\"Updated\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking price is updated\", function () {\r",
+              "    pm.expect(data.totalprice).to.eql(450);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Booking dates are updated\", function () {\r",
+              "    pm.expect(data.bookingdates.checkin)\r",
+              "        .to.eql(\"2026-12-21\");\r",
+              "    pm.expect(data.bookingdates.checkout)\r",
+              "        .to.eql(\"2026-12-25\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Deposit and additional needs are updated\", function () {\r",
+              "    pm.expect(data.depositpaid).to.eql(false);\r",
+              "    pm.expect(data.additionalneeds).to.eql(\"Dinner\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "password123",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}",
+            "type": "text",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"Updated\",\r\n    \"totalprice\": 450,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-21\",\r\n        \"checkout\": \"2026-12-25\"\r\n    },\r\n    \"additionalneeds\": \"Dinner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Partial Update Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "const data = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Price is partially updated\", function () {\r",
+              "    pm.expect(data.totalprice).to.eql(500);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Additional needs are updated\", function () {\r",
+              "    pm.expect(data.additionalneeds)\r",
+              "        .to.eql(\"Breakfast and Dinner\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Other booking fields remain unchanged\", function () {\r",
+              "    pm.expect(data.firstname).to.eql(\"AlgoQA\");\r",
+              "    pm.expect(data.lastname).to.eql(\"Updated\");\r",
+              "    pm.expect(data.depositpaid).to.eql(false);\r",
+              "    pm.expect(data.bookingdates.checkin)\r",
+              "        .to.eql(\"2026-12-21\");\r",
+              "    pm.expect(data.bookingdates.checkout)\r",
+              "        .to.eql(\"2026-12-25\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response content type is JSON\", function () {\r",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\"))\r",
+              "        .to.include(\"application/json\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response time is below 3000ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"totalprice\": 500,\r\n    \"additionalneeds\": \"Breakfast and Dinner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Delete Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response body is Created\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"Created\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response time is below 3000ms\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "\ttoken={{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Verify Deleted Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Deleted booking returns 404\", function () {\r",
+              "    pm.response.to.have.status(404);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response body is Not Found\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"Not Found\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Invalid Authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid credentials are rejected\", function () {\r",
+              "    const data = pm.response.json();\r",
+              "    pm.expect(data.reason).to.eql(\"Bad credentials\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"No authentication token is generated\", function () {\r",
+              "    pm.expect(pm.response.json()).not.to.have.property(\"token\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid authentication returns 401\", function () {\r",
+              "    pm.response.to.have.status(401);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"wrongpassword\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/auth",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Update Without Authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Unauthenticated update is rejected\", function () {\r",
+              "    pm.response.to.have.status(403);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response body is Forbidden\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"Forbidden\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"UnauthorizedUpdate\",\r\n    \"totalprice\": 100,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Dinner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Update Without Authentication Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid token is rejected\", function () {\r",
+              "    pm.response.to.have.status(403);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response body is Forbidden\", function () {\r",
+              "    pm.expect(pm.response.text()).to.eql(\"Forbidden\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "token=invalidtoken123",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"AlgoQA\",\r\n    \"lastname\": \"UnauthorizedUpdate\",\r\n    \"totalprice\": 100,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Dinner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/booking/{{booking_id}}",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "booking",
+            "{{booking_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21 - Website Contact API Replay",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Website API returns status 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response content type is JSON\", function () {\r",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\"))\r",
+              "        .to.include(\"application/json\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"AlgoQA APICapture\",\r\n    \"email\": \"algoqa.capture@example.com\",\r\n    \"phone\": \"07700900130\",\r\n    \"subject\": \"API Comparison Test\",\r\n    \"description\": \"Testing the website contact form and its underlying API request.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://automationintesting.online/ui-api/message",
+          "protocol": "https",
+          "host": [
+            "automationintesting",
+            "online"
+          ],
+          "path": [
+            "ui-api",
+            "message"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "22 - Website API Invalid Phone",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid phone number is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid contact submission is not successful\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json().success).not.to.eql(true);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"AlgoQA APICapture\",\r\n    \"email\": \"algoqa.capture@example.com\",\r\n    \"phone\": \"1234567890\",\r\n    \"subject\": \"API Comparison Test\",\r\n    \"description\": \"Testing the website contact form and its underlying API request.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://automationintesting.online/ui-api/message",
+          "protocol": "https",
+          "host": [
+            "automationintesting",
+            "online"
+          ],
+          "path": [
+            "ui-api",
+            "message"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "23 - Website API Invalid Email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Invalid email is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid submission is not successful\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json().success).not.to.eql(true);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"AlgoQA APICapture\",\r\n    \"email\": \"invalidemail\",\r\n    \"phone\": \"07700900130\",\r\n    \"subject\": \"API Comparison Test\",\r\n    \"description\": \"Testing the website contact form and its underlying API request.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://automationintesting.online/ui-api/message",
+          "protocol": "https",
+          "host": [
+            "automationintesting",
+            "online"
+          ],
+          "path": [
+            "ui-api",
+            "message"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "24 - Website API Short Message",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Short message is rejected\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Invalid submission is not successful\", function () {\r",
+              "    if (pm.response.code === 200) {\r",
+              "        pm.expect(pm.response.json().success).not.to.eql(true);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"AlgoQA APICapture\",\r\n    \"email\": \"algoqa.capture@example.com\",\r\n    \"phone\": \"07700900130\",\r\n    \"subject\": \"API Comparison Test\",\r\n    \"description\": \"Testing.\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://automationintesting.online/ui-api/message",
+          "protocol": "https",
+          "host": [
+            "automationintesting",
+            "online"
+          ],
+          "path": [
+            "ui-api",
+            "message"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+﻿ID,Area,Title,Preconditions,Steps,Test data,Expected result,Priority,Type,Layer,Execution status,Actual result,Automate first,Automation reason
+TC-01,Rooms,Room images,Homepage open,Refresh; inspect room cards,Default rooms,Images render,P2,positive,UI,Pass,Images loaded on retest,No,
+TC-02,Navigation,Navigation links,Homepage open,Open each navigation section,"Rooms, contact, location",Correct sections appear,P2,positive,UI,Not run,Full link sweep not verified,No,
+TC-03,Mobile,Mobile layout,Chrome device mode,Set viewport; inspect navigation and contact,320 x 730,No clipping or horizontal overflow,P2,edge,UI,Pass,Public layout usable,No,
+TC-04,Availability,Empty results state,No available rooms for selected dates,Search unavailable dates,Unavailable period,Clear empty state,P2,edge,UI,Not run,,No,
+TC-05,Booking,Loading state,Available room,Open reservation page; observe loading,Valid future dates,Loading feedback then form,P2,positive,UI,Not run,Loading state not isolated,No,
+TC-06,Booking,Required field feedback,Reservation form open,Submit empty form,Blank guest fields,Field-specific errors,P1,negative,UX,Fail,Generic validation messages,No,
+TC-07,Booking,Confirmation feedback,Available room,Submit valid guest details,Dec 20–22 2026; fictional guest,Confirmation with correct dates,P0,positive,UX,Pass,Booking Confirmed,No,
+TC-08,Booking,Recover from invalid dates,Homepage open,Select reversed dates; attempt booking,Dec 25–23 2026,Clear error and correction path,P1,negative,UX,Fail,Page could not load,No,
+TC-09,Contact,Contact success feedback,Contact form open,Submit valid enquiry,Synthetic name/email/phone; valid subject/message,Success feedback,P2,positive,UX,Pass,Success shown,No,
+TC-10,Admin,Invalid login feedback,Logged out,Submit invalid credentials,Invalid demo credentials,Clear error without login,P1,negative,UX,Pass,Invalid credentials,No,
+TC-11,Booking,Valid availability,Homepage open,Select future dates; check availability,Dec 20–22 2026,Available rooms shown,P0,positive,Functional,Pass,Rooms listed,Yes,Core booking entry
+TC-12,Booking,Price calculation,Available room,Open booking; compare total,2 nights x GBP 99 + 25 + 15,GBP 238,P0,positive,Functional,Pass,GBP 238,Yes,Financial regression
+TC-13,Booking,Past dates,Homepage open on Dec 5,Select past dates; submit fictional booking,Dec 1–3 2026,Reject past booking,P0,negative,Functional,Fail,Booking Confirmed; persistence inconclusive,Yes,Critical date rule
+TC-14,Booking,Same-day dates,Homepage open,Select equal dates; attempt reservation,Dec 25–25 2026,Reject zero-night stay,P0,edge,Functional,Fail,GBP 40; submission page error,Yes,Boundary regression
+TC-15,Booking,Reversed dates,Homepage open,Select checkout before check-in; inspect quote,Dec 25–23 2026,Reject invalid dates; no negative quote,P0,negative,Functional,Fail,Negative GBP 260 quote,Yes,Critical date rule
+TC-16,Booking,Overlap prevention,Own confirmed booking exists,Search same room for overlapping dates,Own booking dates,Room unavailable,P0,negative,Functional,Not run,,Yes,Core inventory integrity
+TC-17,Admin,Valid login,Logged out,Enter demo credentials; login,Valid demo credentials,Admin opens,P1,positive,Functional,Pass,Admin opened,No,
+TC-18,Admin,Create room,Authenticated,Create unique test room,903 Double GBP 175,Room appears and persists on refresh,P1,positive,Functional,Pass,Room persisted immediately,No,
+TC-19,Admin,Delete room,Own test room exists,Delete own room; inspect list,Room 903,Only target removed,P1,positive,Functional,Pass,Other rooms unaffected,No,
+TC-20,Admin,Duplicate room number,Authenticated; own room exists,Create another room with same number,901 twice,Reject duplicate identifier,P1,negative,Functional,Fail,Both rooms listed,No,
+TC-21,Admin,Branding update,Authenticated,Change property name; save with valid logo URL,Synthetic name; HTTPS logo,Update succeeds,P1,positive,Functional,Fail,Failed to update branding,No,
+TC-22,Admin,Delete message,Own synthetic message exists,Delete own message; inspect others,AlgoQA DeleteTest,Only selected message removed,P2,positive,Functional,Pass,Other messages unaffected,No,
+TC-23,Contact,Invalid email,Contact form open,Submit invalid email with valid other fields,invalidemail,Reject malformed email,P1,negative,Negative and edge,Pass,Email validation shown,No,
+TC-24,Contact,Alphabetic phone,Contact form open,Submit alphabetic phone,abcdefghijk,Reject invalid phone,P1,negative,Negative and edge,Fail,Accepted; admin showed value,Yes,Input validation regression
+TC-25,Contact,Phone length boundaries,Contact form open,Submit short and long phones,10 and 22 digits,Reject outside 11–21 chars,P2,edge,Negative and edge,Pass,Both rejected,No,
+TC-26,Contact,Short subject,Contact form open,Submit short subject,4 characters,Reject below 5 characters,P2,edge,Negative and edge,Pass,Rejected,No,
+TC-27,Contact,Short message,Contact form open,Submit short message,Testing.,Reject below 20 characters,P2,edge,Negative and edge,Pass,Rejected,No,
+TC-28,Contact,Long text and special characters,Contact form open,Submit overlong message; separately try ordinary punctuation,2001 characters; apostrophe,Reject overlong text; handle punctuation safely,P2,edge,Negative and edge,Not run,,No,
+TC-29,Booking,Repeated click and interruption,Valid booking form,In controlled environment double-click submit; separately interrupt connection,Synthetic guest,No duplicate booking; recover safely,P1,edge,Negative and edge,Not run,Avoided on shared environment,No,
+TC-30,Contact,UI and API validation agreement,DevTools and Postman open,Capture contact POST; replay valid and invalid data,"Valid enquiry; invalid email, short phone/message",UI and API agree,P1,positive,Integration,Pass,Matching outcomes for tested inputs,No,
+TC-31,Booking,Admin booking calendar,Own confirmed booking,Open admin report; verify dates,Synthetic booking,Matching dates visible,P0,positive,Integration,Pass on retest,Initial missing record inconclusive; later test matched,Yes,Cross-layer consistency
+TC-32,Branding,Public branding propagation,Successful admin branding save,Refresh public site; compare property name,Synthetic property name,Public site reflects change,P1,positive,Integration,Blocked,Admin save failed,No,
+TC-33,Accessibility,Label association,Booking form open,Inspect label and input in DevTools,Check-in field,Label for matches input id,P2,negative,Non-functional,Fail,Input missing matching id,No,
+TC-34,Security,Protected admin access,Logged out,Open admin URL directly,Admin page URL,Login required,P0,negative,Non-functional,Pass,Login prompt observed,No,
+TC-35,Performance,Perceived responsiveness,Chrome open,Observe navigation and record timings,Homepage and room search,Responsive UI; agreed threshold,P2,positive,Non-functional,Not run,No website timing baseline,No,
